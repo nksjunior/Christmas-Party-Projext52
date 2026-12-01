@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Artist Projext52 - Christmas Party Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: radial-gradient(circle at 50% 35%, #8b151e 0%, #4a070c 60%, #240205 100%);
+      color: #fff8eb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        14px
+        max(14px, env(safe-area-inset-bottom));
+      position: relative;
+      gap: 6px;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 340px;
+      height: 460px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255, 215, 130, 0.25) 0%, rgba(255, 180, 80, 0) 70%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 248, 235, 0.14);
+      border: 1px solid rgba(255, 223, 145, 0.45);
+      backdrop-filter: blur(6px);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      letter-spacing: 1.4px;
+      color: #ffe39f;
+      margin-bottom: 3px;
+    }
+
+    h1 {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: clamp(1.45rem, 4.8vw, 2.1rem);
+      line-height: 1.15;
+      color: #fff8eb;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+      letter-spacing: 1px;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .stage:active {
+      cursor: grabbing;
+    }
+
+    .float-wrapper {
+      animation: floating 4s ease-in-out infinite;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 100%;
+    }
+
+    @keyframes floating {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .card-3d {
+      height: min(52dvh, 420px);
+      max-width: 78vw;
+      aspect-ratio: 2 / 3;
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 230, 170, 0.35);
+      background: #fdf6e9;
+    }
+
+    .card-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      pointer-events: none;
+      mix-blend-mode: overlay;
+    }
+
+    .card-front {
+      transform: translateZ(2px);
+    }
+
+    .card-back {
+      transform: rotateY(180deg) translateZ(2px);
+    }
+
+    .card-edge {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      background: #e8dcc5;
+      transform: translateZ(0px);
+    }
+
+    .controls {
+      z-index: 10;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .hint {
+      font-size: 0.74rem;
+      line-height: 1.3;
+      color: rgba(255, 248, 235, 0.8);
+      text-align: center;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button, .map-link {
+      appearance: none;
+      border: 1px solid rgba(255, 223, 145, 0.5);
+      background: rgba(255, 248, 235, 0.14);
+      backdrop-filter: blur(8px);
+      color: #fff8eb;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    button:hover, .map-link:hover {
+      background: rgba(255, 223, 145, 0.28);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d4a338 0%, #b8831e 100%);
+      color: #240205;
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 6px 18px rgba(212, 163, 56, 0.35);
+    }
+
+    .music-on {
+      border-color: #ffe39f;
+      background: rgba(212, 163, 56, 0.28);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <header>
+    <div class="badge">WHIZ GLOBAL X PROJEXT52</div>
+    <h1>Merry Christmas Invitation</h1>
+  </header>
+
+  <main class="stage" id="card-stage">
+    <div class="float-wrapper">
+      <div class="card-3d" id="card-3d">
+        <div class="card-edge"></div>
+        <div class="card-face card-front">
+          <img src="front.png" alt="Artist Projext52 Christmas Party Front">
+          <div class="card-sheen"></div>
+        </div>
+        <div class="card-face card-back">
+          <img src="back.png" alt="Artist Projext52 Christmas Party Back">
+          <div class="card-sheen"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="controls">
+    <div class="hint">👆 แตะและลากเพื่อหมุนการ์ดได้ 360 องศา • กดปุ่มเพลงเพื่อเปิดเสียงดนตรีคริสต์มาส</div>
+    <div class="btn-group">
+      <button class="btn-primary" id="btn-flip">🔄 พลิกหน้า / หลัง</button>
+      <button id="btn-music">🎵 เปิดเพลง</button>
+      <button id="btn-reset">🎯 รีเซ็ต</button>
+      <a class="map-link" href="https://maps.google.com/?q=XOXO+House+Town+in+Town+Soi+14" target="_blank" rel="noopener">
+        📍 XOXO House ชั้น 2
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    const SoundEngine = (() => {
+      let ctx = null;
+      let isPlaying = false;
+      let timerId = null;
+      let noteIdx = 0;
+      let lastSpinSoundTime = 0;
+
+      const melody = [
+        { f: 523.25, d: 0.45 }, { f: 659.25, d: 0.45 }, { f: 783.99, d: 0.45 },
+        { f: 659.25, d: 0.45 }, { f: 880.00, d: 0.45 }, { f: 783.99, d: 0.90 },
+
+        { f: 698.46, d: 0.45 }, { f: 880.00, d: 0.45 }, { f: 1046.50, d: 0.45 },
+        { f: 880.00, d: 0.45 }, { f: 783.99, d: 0.45 }, { f: 659.25, d: 0.90 },
+
+        { f: 587.33, d: 0.45 }, { f: 783.99, d: 0.45 }, { f: 987.77, d: 0.45 },
+        { f: 880.00, d: 0.45 }, { f: 783.99, d: 0.45 }, { f: 659.25, d: 0.90 },
+
+        { f: 587.33, d: 0.45 }, { f: 659.25, d: 0.45 }, { f: 587.33, d: 0.45 },
+        { f: 493.88, d: 0.45 }, { f: 523.25, d: 1.35 }, { f: 0,      d: 0.45 }
+      ];
+
+      function unlock() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playSpin(power = 0.6) {
+        const audio = unlock();
+        if (!audio) return;
+
+        const now = audio.currentTime;
+        if (now - lastSpinSoundTime < 0.16) return;
+        lastSpinSoundTime = now;
+
+        const p = Math.max(0.2, Math.min(1, power));
+
+        const len = Math.floor(audio.sampleRate * 0.16);
+        const buf = audio.createBuffer(1, len, audio.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+        }
+
+        const noise = audio.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = audio.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(350 + p * 400, now);
+        filter.frequency.exponentialRampToValueAtTime(160, now + 0.16);
+        filter.Q.value = 1.8;
+
+        const nGain = audio.createGain();
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(0.18 * p, now + 0.03);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(audio.destination);
+        noise.start(now);
+        noise.stop(now + 0.17);
+
+        const chimes = [1046.5, 1318.5, 1567.98, 1760.0];
+        const freq = chimes[Math.floor(Math.random() * chimes.length)];
+
+        const osc = audio.createOscillator();
+        const cGain = audio.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        cGain.gain.setValueAtTime(0.001, now);
+        cGain.gain.linearRampToValueAtTime(0.05 * p, now + 0.015);
+        cGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.35);
+
+        osc.connect(cGain);
+        cGain.connect(audio.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      }
+
+            function playNote(freq, dur) {
+        if (!isPlaying || !ctx || freq <= 0) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + Math.max(0.3, dur * 1.2));
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur * 1.25);
+      }
+
+      function stepMusic() {
+        if (!isPlaying) return;
+        const item = melody[noteIdx % melody.length];
+        playNote(item.f, item.d);
+        noteIdx++;
+        timerId = setTimeout(stepMusic, item.d * 1000);
+      }
+
+      function toggleMusic() {
+        const audio = unlock();
+        if (!audio) return false;
+
+        isPlaying = !isPlaying;
+        clearTimeout(timerId);
+        if (isPlaying) {
+          stepMusic();
+        }
+        return isPlaying;
+      }
+
+      return { unlock, playSpin, toggleMusic };
+    })();
+
+    (() => {
+      const cardStage = document.getElementById('card-stage');
+      const cardEl = document.getElementById('card-3d');
+      const flipButton = document.getElementById('btn-flip');
+      const musicButton = document.getElementById('btn-music');
+      const resetButton = document.getElementById('btn-reset');
+
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let rotX = 0;
+      let rotY = 0;
+      let velX = 0;
+      let velY = 0;
+
+      function render() {
+        if (!dragging) {
+          rotY += velY;
+          rotX += velX;
+          rotX = Math.max(-65, Math.min(65, rotX));
+          velY *= 0.93;
+          velX *= 0.93;
+          if (Math.abs(velY) < 0.02) velY = 0;
+          if (Math.abs(velX) < 0.02) velX = 0;
+        }
+
+        cardEl.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+
+      function startDrag(clientX, clientY) {
+        SoundEngine.unlock();
+        dragging = true;
+        lastX = clientX;
+        lastY = clientY;
+        velX = 0;
+        velY = 0;
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!dragging) return;
+        const dx = clientX - lastX;
+        const dy = clientY - lastY;
+
+        rotY += dx * 0.55;
+        rotX -= dy * 0.45;
+        rotX = Math.max(-65, Math.min(65, rotX));
+
+        velY = dx * 0.35;
+        velX = -dy * 0.25;
+
+        const dist = Math.hypot(dx, dy);
+        if (dist > 6) {
+          SoundEngine.playSpin(Math.min(1, dist / 24));
+        }
+
+        lastX = clientX;
+        lastY = clientY;
+      }
+
+      function endDrag() {
+        dragging = false;
+      }
+
+      cardStage.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      cardStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (dragging && e.touches.length > 0) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', endDrag);
+
+      flipButton.addEventListener('click', () => {
+        SoundEngine.unlock();
+        velX = 0;
+        velY = 0;
+        rotX = 0;
+        rotY = (Math.round(rotY / 180) * 180) + 180;
+        SoundEngine.playSpin(0.9);
+      });
+
+      resetButton.addEventListener('click', () => {
+        SoundEngine.unlock();
+        velX = 0;
+        velY = 0;
+        rotX = 0;
+        rotY = 0;
+        SoundEngine.playSpin(0.5);
+      });
+
+      musicButton.addEventListener('click', () => {
+        const playing = SoundEngine.toggleMusic();
+        if (playing) {
+          musicButton.textContent = '🔇 ปิดเพลง';
+          musicButton.classList.add('music-on');
+        } else {
+          musicButton.textContent = '🎵 เปิดเพลง';
+          musicButton.classList.remove('music-on');
+        }
+      });
+    })();
+
+    (() => {
+      const snowCanvas = document.getElementById('snow-canvas');
+      const sctx = snowCanvas.getContext('2d');
+      let w = snowCanvas.width = window.innerWidth;
+      let h = snowCanvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        w = snowCanvas.width = window.innerWidth;
+        h = snowCanvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.5 + 1,
+        speedY: Math.random() * 0.9 + 0.4,
+        speedX: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.6 + 0.25
+      }));
+
+      function drawSnow() {
+        sctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          sctx.beginPath();
+          sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          sctx.fillStyle = `rgba(255, 250, 240, ${f.opacity})`;
+          sctx.fill();
+
+          f.y += f.speedY;
+          f.x += f.speedX + Math.sin(f.y * 0.015) * 0.3;
+
+          if (f.y > h) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w) f.x = 0;
+          if (f.x < 0) f.x = w;
+        }
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    })();
+  </script>
+</body>
+</html>
